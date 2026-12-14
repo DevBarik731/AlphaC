@@ -1,6 +1,82 @@
 #include "minimax.hpp"
 #include "evaluation/evaluate.hpp"
 #include<algorithm>
+void apply_move(Board &v,const vector<int> &move)
+{
+    int x1=move[0],y1=move[1];
+    int x2=move[2],y2=move[3];
+
+    int piece=v.board[x1][y1];
+    int captured=v.board[x2][y2];
+
+    // Revoke castling rights if an original rook is captured
+    if(captured==WHITE_ROOK && x2==7)
+    {
+        if(y2==0) v.whiteLeftRook=true;
+        if(y2==7) v.whiteRightRook=true;
+    }
+    if(captured==BLACK_ROOK && x2==0)
+    {
+        if(y2==0) v.blackLeftRook=true;
+        if(y2==7) v.blackRightRook=true;
+    }
+
+    v.board[x2][y2]=piece;
+    v.board[x1][y1]=EMPTY;
+
+    // Castling
+    if(abs(piece)==6)
+    {
+        if(abs(y2-y1)==2)
+        {
+            if(y2>y1)
+            {
+                v.board[x1][5]=v.board[x1][7];
+                v.board[x1][7]=EMPTY;
+
+                if(piece>0) v.whiteRightRook=true;
+                else v.blackRightRook=true;
+            }
+            else
+            {
+                v.board[x1][3]=v.board[x1][0];
+                v.board[x1][0]=EMPTY;
+
+                if(piece>0) v.whiteLeftRook=true;
+                else v.blackLeftRook=true;
+            }
+
+            if(piece>0) v.whiteHasCastled=true;
+            else v.blackHasCastled=true;
+        }
+
+        if(piece>0)
+        {
+            v.whiteKingPos={x2,y2};
+            v.whiteKingMoved=true;
+        }
+        else
+        {
+            v.blackKingPos={x2,y2};
+            v.blackKingMoved=true;
+        }
+    }
+
+    // Rook movement
+    if(piece==WHITE_ROOK)
+    {
+        if(x1==7 && y1==0) v.whiteLeftRook=true;
+        if(x1==7 && y1==7) v.whiteRightRook=true;
+    }
+    if(piece==BLACK_ROOK)
+    {
+        if(x1==0 && y1==0) v.blackLeftRook=true;
+        if(x1==0 && y1==7) v.blackRightRook=true;
+    }
+
+    if(abs(piece)==1)
+        promote_pawn(v,x2,y2);
+}
 void rook_moves(Board &v,int x_king,int y_king,int x,int y,vector<vector<int>> &ds){
     for(int i=0;i<4;i++){
         int a=x;
@@ -59,6 +135,11 @@ void king_moves(Board &v,int x_king,int y_king,int x,int y,vector<vector<int>> &
             if(validate(v,x,y,a,b,x_king,y_king)) ds.push_back({x,y,a,b});
         }
     }
+    if(validate(v,x,y,x,y+2,x_king,y_king)==3)
+    ds.push_back({x,y,x,y+2});
+
+    if(validate(v,x,y,x,y-2,x_king,y_king)==3)
+        ds.push_back({x,y,x,y-2});
 }
 void pawn_moves(Board &v,int x_king,int y_king,int x,int y,vector<vector<int>> &ds){
     int step;
@@ -172,66 +253,62 @@ int minimax(Board &v,int depth,int alpha,int beta,int player)
 
         for(auto &move:moves)
         {
-            int a=v.board[move[0]][move[1]];
-            int b=v.board[move[2]][move[3]];
-
-            v.board[move[2]][move[3]]=a;
-            v.board[move[0]][move[1]]=0;
-
-            if(abs(a)==1)
-                promote_pawn(v,move[2],move[3]);
-
+            Board old=v;
+            apply_move(v,move);
             int score=minimax(v,depth-1,alpha,beta,-player);
-
-            v.board[move[2]][move[3]]=b;
-            v.board[move[0]][move[1]]=a;
-
+            v=old;
             best=max(best,score);
-
             alpha=max(alpha,best);
             if(beta<=alpha) break;
-        }
+            }
 
         return best;
     }
     else
     {
         // BLACK -> MIN
-        int best=1000000000;
+            int best=1000000000;
 
-        for(auto &move:moves)
-        {
-            int a=v.board[move[0]][move[1]];
-            int b=v.board[move[2]][move[3]];
+    for(auto &move:moves)
+    {
+        Board old=v;
 
-            v.board[move[2]][move[3]]=a;
-            v.board[move[0]][move[1]]=0;
+        apply_move(v,move);
 
-            if(abs(a)==1)
-                promote_pawn(v,move[2],move[3]);
+        int score=minimax(v,depth-1,alpha,beta,-player);
 
-            int score=minimax(v,depth-1,alpha,beta,-player);
+        v=old;
 
-            v.board[move[2]][move[3]]=b;
-            v.board[move[0]][move[1]]=a;
+        best=min(best,score);
 
-            best=min(best,score);
+        beta=min(beta,best);
 
-            beta=min(beta,best);
-
-            if(beta<=alpha) break;
-        }
+        if(beta<=alpha) break;
+    }
 
         return best;
     }
 }
+bool is_castling(Board &v,vector<int> &move)
+{
+    int piece=v.board[move[0]][move[1]];
 
+    return abs(piece)==6 &&
+           move[0]==move[2] &&
+           abs(move[3]-move[1])==2;
+}
 vector<int> best_move(Board &v,int x_king,int y_king)
 {
     cout << "AI: generating moves..." << endl;
 
     vector<vector<int>> moves=generateMoves(v,x_king,y_king);
-
+    for(auto &move:moves)
+    {
+        if(is_castling(v,move))
+            cout<<"CASTLING GENERATED: "
+                <<move[0]<<","<<move[1]<<" -> "
+                <<move[2]<<","<<move[3]<<endl;
+    }
     cout << "AI: moves = " << moves.size() << endl;
 
     if(moves.empty())
@@ -247,21 +324,15 @@ vector<int> best_move(Board &v,int x_king,int y_king)
     {
         cout << "AI: testing move " << ++cnt << "/" << moves.size() << endl;
 
-        int a=v.board[move[0]][move[1]];
-        int b=v.board[move[2]][move[3]];
+        Board old=v;
 
-        v.board[move[2]][move[3]]=a;
-        v.board[move[0]][move[1]]=0;
-
-        if(abs(a)==1)
-            promote_pawn(v,move[2],move[3]);
+        apply_move(v,move);
 
         int score=minimax(v,4,alpha,beta,1);
 
-        cout << "    score = " << score << endl;
+        v=old;
 
-        v.board[move[2]][move[3]]=b;
-        v.board[move[0]][move[1]]=a;
+        cout << "    score = " << score << endl;
 
         if(score<bestScore)
         {
@@ -269,7 +340,7 @@ vector<int> best_move(Board &v,int x_king,int y_king)
             bestMove=move;
         }
 
-        beta = min(beta, bestScore);
+        beta=min(beta,bestScore);
     }
 
     cout << "AI: selected move, score = " << bestScore << endl;

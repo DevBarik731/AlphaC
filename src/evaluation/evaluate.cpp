@@ -1,6 +1,7 @@
 #include "evaluate.hpp"
 #include "features.hpp"
 #include "../../Neural_Network/neural_network.h"
+#include "castling_score.hpp"
 #include <vector>
 
 using namespace std;
@@ -27,5 +28,5 @@ double evaluate(Board &board)
     result=game_end(board,x_black,y_black);
     if(result==2) return 0;
     if(result) return 10000;
-    return neuralNetwork(features);
+    return neuralNetwork(features)+castlingScore(board);
 }

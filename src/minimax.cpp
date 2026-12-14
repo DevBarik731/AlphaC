@@ -328,7 +328,7 @@ vector<int> best_move(Board &v,int x_king,int y_king)
 
         apply_move(v,move);
 
-        int score=minimax(v,4,alpha,beta,1);
+        int score=minimax(v,3,alpha,beta,1);
 
         v=old;
 

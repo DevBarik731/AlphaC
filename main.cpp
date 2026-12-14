@@ -61,6 +61,66 @@ bool isBlack(int piece)
 }
 int main()
 {
+                                // castling tests
+//     #ifdef CASTLING_TEST
+//     Board test;
+
+//     for(int i=0;i<8;i++)
+//         for(int j=0;j<8;j++)
+//             test.board[i][j]=EMPTY;
+
+//     test.board[0][0]=BLACK_ROOK;
+//     test.board[0][4]=BLACK_KING;
+//     test.board[0][7]=BLACK_ROOK;
+
+//     test.board[7][0]=WHITE_ROOK;
+//     test.board[7][4]=WHITE_KING;
+//     test.board[7][7]=WHITE_ROOK;
+
+//     test.whiteKingPos={7,4};
+//     test.blackKingPos={0,4};
+
+//     test.whiteKingMoved=false;
+//     test.blackKingMoved=false;
+//     test.whiteLeftRook=false;
+//     test.whiteRightRook=false;
+//     test.blackLeftRook=false;
+//     test.blackRightRook=false;
+
+//     test.whiteHasCastled=false;
+//     test.blackHasCastled=false;
+
+//     auto blackMoves=generateMoves(test,0,4);
+//     auto whiteMoves=generateMoves(test,7,4);
+
+//     bool bks=false,bqs=false,wks=false,wqs=false;
+
+//     for(auto &m:blackMoves)
+//     {
+//         if(m==vector<int>{0,4,0,6}) bks=true;
+//         if(m==vector<int>{0,4,0,2}) bqs=true;
+//     }
+
+//     for(auto &m:whiteMoves)
+//     {
+//         if(m==vector<int>{7,4,7,6}) wks=true;
+//         if(m==vector<int>{7,4,7,2}) wqs=true;
+//     }
+
+//     cout<<boolalpha;
+//     cout<<"Black kingside: "<<bks<<endl;
+//     cout<<"Black queenside: "<<bqs<<endl;
+//     cout<<"White kingside: "<<wks<<endl;
+//     cout<<"White queenside: "<<wqs<<endl;
+
+//     bool passed=bks && bqs && wks && wqs;
+
+//     cout<<"\nCASTLING GENERATION: "
+//         <<(passed?"PASS":"FAIL")<<endl;
+
+//     return passed?0:1;
+// #endif
+
     Board a;
     sf::RenderWindow window(
         sf::VideoMode({480, 480}),
@@ -255,30 +315,40 @@ if (blackState == 1)
                              << col << endl;
 
                         int piece=a.board[selectedRow][selectedCol];
-                        a.board[row][col] =
-                            a.board[selectedRow][selectedCol];
 
-                        a.board[selectedRow][selectedCol] = EMPTY;
+                        // Revoke castling rights if a rook on its starting square is captured.
+                        if(destinationPiece==WHITE_ROOK && row==7)
+                        {
+                            if(col==0) a.whiteLeftRook=true;
+                            if(col==7) a.whiteRightRook=true;
+                        }
+                        if(destinationPiece==BLACK_ROOK && row==0)
+                        {
+                            if(col==0) a.blackLeftRook=true;
+                            if(col==7) a.blackRightRook=true;
+                        }
+
+                        a.board[row][col]=piece;
+                        a.board[selectedRow][selectedCol]=EMPTY;
+
                         if(valid==3)
                         {
                             if(col>selectedCol)
                             {
                                 a.board[selectedRow][5]=a.board[selectedRow][7];
                                 a.board[selectedRow][7]=EMPTY;
+                                if(whiteTurn) a.whiteRightRook=true;
+                                else a.blackRightRook=true;
                             }
                             else
                             {
                                 a.board[selectedRow][3]=a.board[selectedRow][0];
                                 a.board[selectedRow][0]=EMPTY;
+                                if(whiteTurn) a.whiteLeftRook=true;
+                                else a.blackLeftRook=true;
                             }
-                            if(whiteTurn)
-                            {
-                                a.whiteHasCastled=true;
-                            }
-                            else
-                            {
-                                a.blackHasCastled=true;
-                            }
+                            if(whiteTurn) a.whiteHasCastled=true;
+                            else a.blackHasCastled=true;
                         }
                         if(piece==WHITE_KING)
                         {
@@ -511,25 +581,52 @@ if(!whiteTurn && calculatingAI)
     else
     {
         int blackPiece=a.board[move[0]][move[1]];
+        int capturedPiece=a.board[move[2]][move[3]];
+
+        // Revoke White's castling rights if the AI captures a rook on its starting square.
+        if(capturedPiece==WHITE_ROOK && move[2]==7)
+        {
+            if(move[3]==0) a.whiteLeftRook=true;
+            if(move[3]==7) a.whiteRightRook=true;
+        }
 
         a.board[move[2]][move[3]]=blackPiece;
         a.board[move[0]][move[1]]=EMPTY;
-        if(blackPiece==BLACK_KING)
-        {
-            a.blackKingPos={move[2],move[3]};
-            a.blackKingMoved=true;
-        }
-        if(blackPiece==BLACK_PAWN)
-        {
-            promote_pawn(a,move[2],move[3]);
-        }
-        if(blackPiece==BLACK_ROOK) {
-        if(selectedRow==0 && selectedCol==0)
-            a.blackLeftRook=true;
 
-        if(selectedRow==0 && selectedCol==7)
+if(blackPiece==BLACK_KING)
+{
+    a.blackKingPos={move[2],move[3]};
+    a.blackKingMoved=true;
+
+    if(abs(move[3]-move[1])==2)
+    {
+        if(move[3]>move[1])
+        {
+            a.board[0][5]=a.board[0][7];
+            a.board[0][7]=EMPTY;
             a.blackRightRook=true;
-        }   
+        }
+        else
+        {
+            a.board[0][3]=a.board[0][0];
+            a.board[0][0]=EMPTY;
+            a.blackLeftRook=true;
+        }
+
+        a.blackHasCastled=true;
+    }
+}
+
+        if(blackPiece==BLACK_PAWN)
+            promote_pawn(a,move[2],move[3]);
+
+        if(blackPiece==BLACK_ROOK)
+        {
+            if(move[0]==0 && move[1]==0)
+                a.blackLeftRook=true;
+            if(move[0]==0 && move[1]==7)
+                a.blackRightRook=true;
+        }
         cout << "Black moved: "
              << move[0] << "," << move[1]
              << " -> "

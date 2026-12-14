@@ -289,61 +289,61 @@ int minimax(Board &v,int depth,int alpha,int beta,int player)
         return best;
     }
 }
-bool is_castling(Board &v,vector<int> &move)
-{
-    int piece=v.board[move[0]][move[1]];
-
-    return abs(piece)==6 &&
-           move[0]==move[2] &&
-           abs(move[3]-move[1])==2;
-}
-vector<int> best_move(Board &v,int x_king,int y_king)
+vector<int> best_move(Board &v,int x_king,int y_king,int player)
 {
     cout << "AI: generating moves..." << endl;
 
     vector<vector<int>> moves=generateMoves(v,x_king,y_king);
-    for(auto &move:moves)
-    {
-        if(is_castling(v,move))
-            cout<<"CASTLING GENERATED: "
-                <<move[0]<<","<<move[1]<<" -> "
-                <<move[2]<<","<<move[3]<<endl;
-    }
+
     cout << "AI: moves = " << moves.size() << endl;
 
     if(moves.empty())
         return {};
 
     vector<int> bestMove=moves[0];
-    int bestScore=1000000000;
+
+    int bestScore=(player==1?-1000000000:1000000000);
     int alpha=-1000000000;
     int beta=1000000000;
     int cnt=0;
 
     for(auto &move:moves)
     {
-        cout << "AI: testing move " << ++cnt << "/" << moves.size() << endl;
+        cout << "AI: testing move "
+             << ++cnt << "/" << moves.size() << endl;
 
         Board old=v;
 
         apply_move(v,move);
 
-        int score=minimax(v,4,alpha,beta,1);
+        int score=minimax(v,4,alpha,beta,-player);
 
         v=old;
 
         cout << "    score = " << score << endl;
 
-        if(score<bestScore)
+        if(player==1)
         {
-            bestScore=score;
-            bestMove=move;
+            if(score>bestScore)
+            {
+                bestScore=score;
+                bestMove=move;
+            }
+            alpha=max(alpha,bestScore);
         }
-
-        beta=min(beta,bestScore);
+        else
+        {
+            if(score<bestScore)
+            {
+                bestScore=score;
+                bestMove=move;
+            }
+            beta=min(beta,bestScore);
+        }
     }
 
-    cout << "AI: selected move, score = " << bestScore << endl;
+    cout << "AI: selected move, score = "
+         << bestScore << endl;
 
     return bestMove;
 }

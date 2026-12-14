@@ -61,66 +61,6 @@ bool isBlack(int piece)
 }
 int main()
 {
-                                // castling tests
-//     #ifdef CASTLING_TEST
-//     Board test;
-
-//     for(int i=0;i<8;i++)
-//         for(int j=0;j<8;j++)
-//             test.board[i][j]=EMPTY;
-
-//     test.board[0][0]=BLACK_ROOK;
-//     test.board[0][4]=BLACK_KING;
-//     test.board[0][7]=BLACK_ROOK;
-
-//     test.board[7][0]=WHITE_ROOK;
-//     test.board[7][4]=WHITE_KING;
-//     test.board[7][7]=WHITE_ROOK;
-
-//     test.whiteKingPos={7,4};
-//     test.blackKingPos={0,4};
-
-//     test.whiteKingMoved=false;
-//     test.blackKingMoved=false;
-//     test.whiteLeftRook=false;
-//     test.whiteRightRook=false;
-//     test.blackLeftRook=false;
-//     test.blackRightRook=false;
-
-//     test.whiteHasCastled=false;
-//     test.blackHasCastled=false;
-
-//     auto blackMoves=generateMoves(test,0,4);
-//     auto whiteMoves=generateMoves(test,7,4);
-
-//     bool bks=false,bqs=false,wks=false,wqs=false;
-
-//     for(auto &m:blackMoves)
-//     {
-//         if(m==vector<int>{0,4,0,6}) bks=true;
-//         if(m==vector<int>{0,4,0,2}) bqs=true;
-//     }
-
-//     for(auto &m:whiteMoves)
-//     {
-//         if(m==vector<int>{7,4,7,6}) wks=true;
-//         if(m==vector<int>{7,4,7,2}) wqs=true;
-//     }
-
-//     cout<<boolalpha;
-//     cout<<"Black kingside: "<<bks<<endl;
-//     cout<<"Black queenside: "<<bqs<<endl;
-//     cout<<"White kingside: "<<wks<<endl;
-//     cout<<"White queenside: "<<wqs<<endl;
-
-//     bool passed=bks && bqs && wks && wqs;
-
-//     cout<<"\nCASTLING GENERATION: "
-//         <<(passed?"PASS":"FAIL")<<endl;
-
-//     return passed?0:1;
-// #endif
-
     Board a;
     sf::RenderWindow window(
         sf::VideoMode({480, 480}),
@@ -164,54 +104,83 @@ int main()
         textures[piece] = texture;
     }
     bool selected = false;
-
     int selectedRow = -1;
     int selectedCol = -1;
+
     bool whiteTurn = true;
+    bool humanWhite = true;
+    bool gameStarted = false;
     bool calculatingAI = false;
+
+    sf::Text menuTitle(font);
+    menuTitle.setString("Choose your color");
+    menuTitle.setCharacterSize(34);
+    menuTitle.setFillColor(sf::Color::White);
+    menuTitle.setPosition({95.f, 100.f});
+
+    sf::RectangleShape whiteButton({300.f, 75.f});
+    whiteButton.setPosition({90.f, 195.f});
+    whiteButton.setFillColor(sf::Color(235, 235, 235));
+
+    sf::Text whiteButtonText(font);
+    whiteButtonText.setString("Play as White");
+    whiteButtonText.setCharacterSize(25);
+    whiteButtonText.setFillColor(sf::Color::Black);
+    whiteButtonText.setPosition({165.f, 215.f});
+
+    sf::RectangleShape blackButton({300.f, 75.f});
+    blackButton.setPosition({90.f, 295.f});
+    blackButton.setFillColor(sf::Color(45, 45, 45));
+
+    sf::Text blackButtonText(font);
+    blackButtonText.setString("Play as Black");
+    blackButtonText.setCharacterSize(25);
+    blackButtonText.setFillColor(sf::Color::White);
+    blackButtonText.setPosition({165.f, 315.f});
+
     while (window.isOpen())
     {
-        int whiteState = game_end(a, a.whiteKingPos.first, a.whiteKingPos.second);
-int blackState = game_end(a, a.blackKingPos.first, a.blackKingPos.second);
+        if(gameStarted)
+        {
+            int whiteState = game_end(a, a.whiteKingPos.first, a.whiteKingPos.second);
+            int blackState = game_end(a, a.blackKingPos.first, a.blackKingPos.second);
 
-// Check for Stalemate on EITHER side
-if(whiteState == 2 || blackState == 2)
-{
-    cout << "STALEMATE!" << endl;
-    winText.setString("STALEMATE!");
-    window.clear();
-    window.draw(winText);
-    window.display();
-    sf::sleep(sf::seconds(10));
-    window.close();
-    break;
-}
+            if(whiteState == 2 || blackState == 2)
+            {
+                cout << "STALEMATE!" << endl;
+                winText.setString("STALEMATE!");
+                window.clear();
+                window.draw(winText);
+                window.display();
+                sf::sleep(sf::seconds(10));
+                window.close();
+                break;
+            }
 
-// Check if White is checkmated
-if(whiteState == 1)
-{   
-    cout << "BLACK WINS!" << endl;
-    winText.setString("BLACK WINS!");
-    window.clear();
-    window.draw(winText);
-    window.display();
-    sf::sleep(sf::seconds(10));
-    window.close();
-    break;
-}
+            if(whiteState == 1)
+            {
+                cout << "BLACK WINS!" << endl;
+                winText.setString("BLACK WINS!");
+                window.clear();
+                window.draw(winText);
+                window.display();
+                sf::sleep(sf::seconds(10));
+                window.close();
+                break;
+            }
 
-// Check if Black is checkmated
-if (blackState == 1)
-{
-    cout << "WHITE WINS!" << endl;
-    winText.setString("WHITE WINS!");
-    window.clear();
-    window.draw(winText);
-    window.display();
-    sf::sleep(sf::seconds(10));
-    window.close();
-    break;
-}
+            if(blackState == 1)
+            {
+                cout << "WHITE WINS!" << endl;
+                winText.setString("WHITE WINS!");
+                window.clear();
+                window.draw(winText);
+                window.display();
+                sf::sleep(sf::seconds(10));
+                window.close();
+                break;
+            }
+        }
         while (const optional event = window.pollEvent())
         {
             if (event->is<sf::Event::Closed>())
@@ -230,6 +199,31 @@ if (blackState == 1)
                     mouseY < 0 || mouseY >= 480)
                     continue;
 
+                if(!gameStarted)
+                {
+                    if(mouseX >= 90 && mouseX <= 390 && mouseY >= 195 && mouseY <= 270)
+                    {
+                        humanWhite = true;
+                        whiteTurn = true;
+                        calculatingAI = false;
+                        gameStarted = true;
+                        cout << "You are playing White.\n";
+                    }
+                    else if(mouseX >= 90 && mouseX <= 390 && mouseY >= 295 && mouseY <= 370)
+                    {
+                        humanWhite = false;
+                        whiteTurn = true;
+                        calculatingAI = true; // White (the AI) moves first.
+                        gameStarted = true;
+                        cout << "You are playing Black.\n";
+                    }
+                    continue;
+                }
+
+                // Ignore board clicks while the AI is thinking / playing.
+                if(whiteTurn != humanWhite)
+                    continue;
+
                 int row = mouseY / 60;
                 int col = mouseX / 60;
                 if (!selected)
@@ -239,10 +233,10 @@ if (blackState == 1)
                     if (piece == EMPTY)
                         continue;
 
-                    if (whiteTurn && !isWhite(piece))
+                    if (humanWhite && !isWhite(piece))
                         continue;
 
-                    if (!whiteTurn && !isBlack(piece))
+                    if (!humanWhite && !isBlack(piece))
                         continue;
 
                     selected = true;
@@ -271,13 +265,13 @@ if (blackState == 1)
 
                     if (destinationPiece != EMPTY)
                     {
-                        if (whiteTurn && isWhite(destinationPiece))
+                        if (humanWhite && isWhite(destinationPiece))
                         {
                             selectedRow=row;
                             selectedCol=col;
                             continue;
                         }
-                        if (!whiteTurn && isBlack(destinationPiece))
+                        if (!humanWhite && isBlack(destinationPiece))
                         {
                             selectedRow=row;
                             selectedCol=col;
@@ -285,7 +279,7 @@ if (blackState == 1)
                         }
                     }
                     int valid;
-                    if(whiteTurn)
+                    if(humanWhite)
                     valid = validate(
                         a,
                         selectedRow,
@@ -378,7 +372,7 @@ if (blackState == 1)
                             if(selectedRow==0 && selectedCol==7)
                                 a.blackRightRook=true;
                         }
-                        whiteTurn = false;
+                        whiteTurn = !whiteTurn;
                         calculatingAI=true;
 
 for(int i=0;i<8;i++)
@@ -402,6 +396,17 @@ for(int i=0;i<8;i++)
 
 
         window.clear();
+
+        if(!gameStarted)
+        {
+            window.draw(menuTitle);
+            window.draw(whiteButton);
+            window.draw(whiteButtonText);
+            window.draw(blackButton);
+            window.draw(blackButtonText);
+            window.display();
+            continue;
+        }
 
         for (int r = 0; r < 8; r++)
         {
@@ -550,90 +555,109 @@ for(int i=0;i<8;i++)
 
 window.display();
 
-if(!whiteTurn && calculatingAI)
+if(gameStarted && whiteTurn != humanWhite && calculatingAI)
 {
     calculatingAI = false;
 
-    int blackKingX=-1;
-    int blackKingY=-1;
+    int aiKingPiece = humanWhite ? BLACK_KING : WHITE_KING;
+    int aiKingX=-1;
+    int aiKingY=-1;
 
     for(int i=0;i<8;i++)
     {
         for(int j=0;j<8;j++)
         {
-            if(a.board[i][j]==BLACK_KING)
+            if(a.board[i][j]==aiKingPiece)
             {
-                blackKingX=i;
-                blackKingY=j;
+                aiKingX=i;
+                aiKingY=j;
             }
         }
     }
 
-    cout << "Calculating black move..." << endl;
+    cout << "Calculating " << (aiKingPiece==WHITE_KING ? "white" : "black")
+         << " move..." << endl;
 
-    vector<int> move=best_move(a,blackKingX,blackKingY);
+    int aiPlayer = (aiKingPiece==WHITE_KING ? 1 : -1);
+    vector<int> move=best_move(a,aiKingX,aiKingY,aiPlayer);
 
     if(move.empty())
     {
-        cout << "Black has no legal moves" << endl;
-        whiteTurn=true;
+        cout << "AI has no legal moves" << endl;
     }
     else
     {
-        int blackPiece=a.board[move[0]][move[1]];
+        int aiPiece=a.board[move[0]][move[1]];
         int capturedPiece=a.board[move[2]][move[3]];
 
-        // Revoke White's castling rights if the AI captures a rook on its starting square.
         if(capturedPiece==WHITE_ROOK && move[2]==7)
         {
             if(move[3]==0) a.whiteLeftRook=true;
             if(move[3]==7) a.whiteRightRook=true;
         }
+        if(capturedPiece==BLACK_ROOK && move[2]==0)
+        {
+            if(move[3]==0) a.blackLeftRook=true;
+            if(move[3]==7) a.blackRightRook=true;
+        }
 
-        a.board[move[2]][move[3]]=blackPiece;
+        a.board[move[2]][move[3]]=aiPiece;
         a.board[move[0]][move[1]]=EMPTY;
 
-if(blackPiece==BLACK_KING)
-{
-    a.blackKingPos={move[2],move[3]};
-    a.blackKingMoved=true;
-
-    if(abs(move[3]-move[1])==2)
-    {
-        if(move[3]>move[1])
+        if(abs(aiPiece)==6)
         {
-            a.board[0][5]=a.board[0][7];
-            a.board[0][7]=EMPTY;
-            a.blackRightRook=true;
-        }
-        else
-        {
-            a.board[0][3]=a.board[0][0];
-            a.board[0][0]=EMPTY;
-            a.blackLeftRook=true;
+            if(aiPiece==WHITE_KING)
+            {
+                a.whiteKingPos={move[2],move[3]};
+                a.whiteKingMoved=true;
+            }
+            else
+            {
+                a.blackKingPos={move[2],move[3]};
+                a.blackKingMoved=true;
+            }
+
+            if(abs(move[3]-move[1])==2)
+            {
+                if(move[3]>move[1])
+                {
+                    a.board[move[0]][5]=a.board[move[0]][7];
+                    a.board[move[0]][7]=EMPTY;
+                    if(aiPiece==WHITE_KING) a.whiteRightRook=true;
+                    else a.blackRightRook=true;
+                }
+                else
+                {
+                    a.board[move[0]][3]=a.board[move[0]][0];
+                    a.board[move[0]][0]=EMPTY;
+                    if(aiPiece==WHITE_KING) a.whiteLeftRook=true;
+                    else a.blackLeftRook=true;
+                }
+
+                if(aiPiece==WHITE_KING) a.whiteHasCastled=true;
+                else a.blackHasCastled=true;
+            }
         }
 
-        a.blackHasCastled=true;
-    }
-}
-
-        if(blackPiece==BLACK_PAWN)
+        if(abs(aiPiece)==1)
             promote_pawn(a,move[2],move[3]);
 
-        if(blackPiece==BLACK_ROOK)
+        if(aiPiece==WHITE_ROOK)
         {
-            if(move[0]==0 && move[1]==0)
-                a.blackLeftRook=true;
-            if(move[0]==0 && move[1]==7)
-                a.blackRightRook=true;
+            if(move[0]==7 && move[1]==0) a.whiteLeftRook=true;
+            if(move[0]==7 && move[1]==7) a.whiteRightRook=true;
         }
-        cout << "Black moved: "
-             << move[0] << "," << move[1]
-             << " -> "
-             << move[2] << "," << move[3]
-             << endl;
+        if(aiPiece==BLACK_ROOK)
+        {
+            if(move[0]==0 && move[1]==0) a.blackLeftRook=true;
+            if(move[0]==0 && move[1]==7) a.blackRightRook=true;
+        }
 
-        whiteTurn=true;
+        cout << (aiPiece>0 ? "White" : "Black") << " moved: "
+             << move[0] << "," << move[1] << " -> "
+             << move[2] << "," << move[3] << endl;
+
+        whiteTurn = !whiteTurn;
     }
 }
     }

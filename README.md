@@ -23,7 +23,7 @@ This project is a chess engine built from scratch with the goal of understanding
 - Minimax search algorithm
 - Alpha-Beta pruning optimization
 - Decision tree exploration for move selection
-- AI opponent (Black) vs Human player (White)
+- AI opponent vs Human player
 - Automatic best-move calculation
 - Position scoring and analysis
 - Configurable search depth
@@ -44,3 +44,34 @@ curl -LO https://raw.githubusercontent.com/DevBarik731/AlphaC/main/install_scrip
 chmod +x Arch_install.sh
 ./Arch_install.sh
 ```
+
+### Windows (MSYS2 UCRT64)
+
+Install GCC, SFML 3, and Git using the MSYS2 UCRT64 terminal:
+
+```bash
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-sfml git
+```
+
+Clone the repository:
+
+```bash
+git clone https://github.com/DevBarik731/AlphaC.git
+cd AlphaC
+```
+
+### Building and Running
+
+From the repository root, compile the project using:
+
+```bash
+g++ -std=c++17 -O2 main.cpp $(find src Neural_Network -name "*.cpp") -o AlphaC.exe -lsfml-graphics -lsfml-window -lsfml-system
+```
+
+Run the executable:
+
+```bash
+./AlphaC.exe
+```
+
+**Note:** Run the executable from the repository root directory because the game loads fonts and piece textures using relative paths.

@@ -1,6 +1,15 @@
 feature
 app
+castle_test.exe
+AlphaC.exe
 chess.exe
+features.exe
+test_evaluate.cpp
+test_evaluate.exe
+test_features.cpp
+test_features.exe
+test.cpp
+test.exe
 .vscode
 run.sh
 chess

@@ -37,7 +37,7 @@ This project is a chess engine built from scratch with the goal of understanding
 
 ## Installation
 
-### Arch-Based
+### Linux (Arch-based distributions)
 
 ```bash
 curl -LO https://raw.githubusercontent.com/DevBarik731/AlphaC/main/install_scripts/Linux/Arch_install.sh
